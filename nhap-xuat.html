@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Theo Dõi Giao Nhận</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .table-container {
+            width: 100%;
+            overflow-x: auto; /* Cho phép cuộn ngang nếu màn hình nhỏ */
+        }
+        table {
+            border-collapse: collapse;
+            width: max-content;
+            font-size: 11px;
+            text-align: center;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 4px;
+        }
+        th {
+            background-color: #f4f4f4;
+            text-transform: uppercase;
+            vertical-align: middle;
+            font-weight: bold;
+        }
+        input {
+            border: none;
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            font-size: 11px;
+            outline: none;
+        }
+        input:focus {
+            background-color: #e8f0fe;
+        }
+        /* Chiều rộng tương đối cho các cột */
+        .col-stt { width: 30px; }
+        .col-text { width: 80px; }
+        .col-date { width: 80px; }
+        .col-size { width: 40px; }
+        .col-status { width: 100px; font-weight: bold; }
+        
+        /* Màu nền theo ảnh */
+        .bg-yellow { background-color: #fff2cc; }
+        .bg-green { background-color: #e2efda; }
+        .bg-red { background-color: #fce4d6; }
+        
+        /* Chế độ chỉ đọc cho các cột tính toán */
+        input.readonly {
+            background-color: transparent;
+            pointer-events: none;
+            font-weight: bold;
+        }
+        
+        /* Cột trạng thái */
+        .status-ok { color: #00b050; }
+        .status-wait { color: #c00000; }
+    </style>
+</head>
+<body>
+
+<div class="table-container">
+    <table id="dataTable">
+        <thead>
+            <tr>
+                <th class="col-stt">STT</th>
+                <th class="col-text">Gia Công</th>
+                <th class="col-text bg-yellow">Lệnh Giao<br>Gia Công</th>
+                <th class="col-text">Loại Sản<br>Phẩm</th>
+                <th class="col-status">Trạng Thái</th>
+                <th class="col-date">Ngày Giao<br>Hàng</th>
+                <th class="col-size">Size S</th>
+                <th class="col-size">Size M</th>
+                <th class="col-size">Size L</th>
+                <th class="col-size">Size XL</th>
+                <th class="col-size">Size 2XL</th>
+                <th class="col-size">Size 3XL</th>
+                <th class="col-size bg-yellow">Tổng SX</th>
+                <th class="col-date">Hẹn Ngày<br>Trả Hàng</th>
+                <th class="col-size">Size S</th>
+                <th class="col-size">Size M</th>
+                <th class="col-size">Size L</th>
+                <th class="col-size">Size XL</th>
+                <th class="col-size">Size 2XL</th>
+                <th class="col-size">Size 3XL</th>
+                <th class="col-size bg-green">Tổng Hàng<br>Đã Nhận</th>
+                <th class="col-size">Tổng Hàng<br>Lỗi</th>
+                <th class="col-size bg-red">Chênh Lệch<br>Giao - Nhận</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Sẽ dùng Javascript để render 5 hàng -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // Hàm tạo 5 hàng
+    function renderRows() {
+        const tbody = document.querySelector("#dataTable tbody");
+        for (let i = 1; i <= 5; i++) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${i}</td>
+                <td><input type="text" value="${i === 1 ? 'GIA CÔNG 1' : i === 2 ? 'GIA CÔNG 2' : ''}"></td>
+                <td class="bg-yellow"><input type="text" value="${i === 1 ? '01_02' : i === 2 ? '01_03' : ''}"></td>
+                <td><input type="text" value="${i === 1 ? 'QCS' : i === 2 ? 'ACS' : ''}"></td>
+                
+                <td><input type="text" class="trang-thai readonly" readonly></td>
+                
+                <td><input type="text" value="${i === 1 ? '08/01/2025' : i === 2 ? '09/01/2025' : ''}"></td>
+                
+                <!-- Cột Giao (7-12) -->
+                <td><input type="number" class="sz-giao"></td>
+                <td><input type="number" class="sz-giao"></td>
+                <td><input type="number" class="sz-giao"></td>
+                <td><input type="number" class="sz-giao"></td>
+                <td><input type="number" class="sz-giao"></td>
+                <td><input type="number" class="sz-giao"></td>
+                
+                <!-- Tổng SX (13) -->
+                <td class="bg-yellow"><input type="number" class="tong-sx readonly" readonly></td>
+                
+                <!-- Hẹn ngày trả (14) -->
+                <td><input type="text" value="${i === 1 ? '12/01/2025' : i === 2 ? '13/01/2025' : ''}"></td>
+                
+                <!-- Cột Nhận (15-20) -->
+                <td><input type="number" class="sz-nhan"></td>
+                <td><input type="number" class="sz-nhan"></td>
+                <td><input type="number" class="sz-nhan"></td>
+                <td><input type="number" class="sz-nhan"></td>
+                <td><input type="number" class="sz-nhan"></td>
+                <td><input type="number" class="sz-nhan"></td>
+                
+                <!-- Tổng hàng đã nhận (21) -->
+                <td class="bg-green"><input type="number" class="tong-nhan readonly" readonly></td>
+                
+                <!-- Tổng hàng lỗi (22) -->
+                <td><input type="number" class="loi"></td>
+                
+                <!-- Chênh lệch (23) -->
+                <td class="bg-red"><input type="number" class="chenh-lech readonly" readonly></td>
+            `;
+            tbody.appendChild(tr);
+            
+            // Gắn sự kiện tính toán tự động khi nhập liệu cho hàng này
+            tr.addEventListener("input", () => calculateRow(tr));
+        }
+    }
+
+    // Hàm thực hiện logic tính toán cho từng hàng
+    function calculateRow(row) {
+        // Tính tổng Sản Xuất (cột 7-12)
+        let sumGiao = 0;
+        row.querySelectorAll('.sz-giao').forEach(input => {
+            sumGiao += Number(input.value) || 0;
+        });
+        row.querySelector('.tong-sx').value = sumGiao > 0 ? sumGiao : '';
+
+        // Tính tổng Hàng Nhận (cột 15-20)
+        let sumNhan = 0;
+        row.querySelectorAll('.sz-nhan').forEach(input => {
+            sumNhan += Number(input.value) || 0;
+        });
+        row.querySelector('.tong-nhan').value = sumNhan > 0 ? sumNhan : '';
+
+        // Lấy số Hàng Lỗi
+        let hangLoi = Number(row.querySelector('.loi').value) || 0;
+
+        // Tính Chênh lệch = Tổng SX - Tổng Nhận
+        let chenhLech = sumGiao - sumNhan;
+        // Chỉ hiển thị chênh lệch nếu có dữ liệu ở Tổng SX hoặc Tổng Nhận
+        if(sumGiao > 0 || sumNhan > 0) {
+            row.querySelector('.chenh-lech').value = chenhLech;
+        } else {
+            row.querySelector('.chenh-lech').value = '';
+        }
+
+        // Đánh giá Trạng thái
+        let statusEl = row.querySelector('.trang-thai');
+        let phuongTrinh = sumGiao - sumNhan - hangLoi;
+        
+        // Làm sạch class trạng thái màu sắc cũ
+        statusEl.classList.remove('status-ok', 'status-wait');
+
+        if (sumGiao === 0 && sumNhan === 0) {
+            statusEl.value = ""; // Để trống nếu hàng chưa có dữ liệu giao/nhận
+        } else if (phuongTrinh === 0) {
+            statusEl.value = "ĐÃ NHẬN ĐỦ";
+            statusEl.classList.add('status-ok');
+        } else if (phuongTrinh > 0) {
+            statusEl.value = "CHƯA NHẬN ĐỦ";
+            statusEl.classList.add('status-wait');
+        } else {
+            // Trường hợp phụ: Nhận thừa hàng so với xuất (phương trình < 0)
+            statusEl.value = "NHẬN THỪA"; 
+        }
+    }
+
+    // Khởi tạo bảng khi tải trang
+    document.addEventListener("DOMContentLoaded", () => {
+        renderRows();
+    });
+</script>
+
+</body>
+</html>
